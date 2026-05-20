@@ -1,10 +1,10 @@
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
+from groq import Groq
 from pathlib import Path
 import pandas as pd
 import warnings
 import spacy
-import sys
 import re
 import os
 warnings.filterwarnings("ignore")
@@ -12,6 +12,9 @@ warnings.filterwarnings("ignore")
 nlp = spacy.load("en_core_web_sm")
 
 folder_path = Path("corpus")
+
+GROQ_API_KEY = "REMOVED_API_KEY" 
+groq_client = Groq(api_key=GROQ_API_KEY)
 
 documents = []
 filenames = []
@@ -72,7 +75,7 @@ vocab = tfidf.get_feature_names_out()
 
 term_doc_df = pd.DataFrame(term_doc.toarray(), columns = vocab, index = all_chunk_names)
 
-def search(query: str, tfidf: TfidfVectorizer, tfidf_matrix: pd.DataFrame, filenames: list[str]):
+def search(query: str, tfidf: TfidfVectorizer, tfidf_matrix: pd.DataFrame, filenames: list[str], chunks: list[str]):
 
     query_vec = tfidf.transform([query])
 
@@ -80,14 +83,25 @@ def search(query: str, tfidf: TfidfVectorizer, tfidf_matrix: pd.DataFrame, filen
 
     top_doc = similarities.argsort()[::-1][0]
 
-    # print(f"Query: {query}")
-    print(f"Answer: Check {filenames[top_doc]}")
+    retrieved_chunk = chunks[top_doc]
+
+    response = groq_client.chat.completions.create(
+        model="llama-3.1-8b-instant",
+        messages=[
+            {"role": "system", "content": "You are a helpful study assistant. Answer the users question using ONLY the provided context."
+                "If the answer isnt in the context, say so clearly."
+                "Be very concise."},
+            {"role": "user", "content": f"Context:\n{retrieved_chunk}\n\nQuestion: {query}"}
+        ]
+    )
+
+    print(f"Answer: {response.choices[0].message.content}")
 
 def main():
 
-    query = input("Ask a question: ")
+    query = input("What would you like to know?: ")
 
-    search(query, tfidf, term_doc_df, all_chunk_names)
+    search(query, tfidf, term_doc_df, all_chunk_names, all_chunks)
 
 if __name__ == "__main__":
     main()
