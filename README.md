@@ -4,32 +4,28 @@ My system will take a natural language query and using TF-IDF vectorization of m
 
 As an extension, I would also like to make this accessible using the command line interface.
 
-## Files
-
-There are two runnable files in this project:
-
-- **`main.py`** — core pipeline only (retrieval + LLM generation). Runs entirely in the terminal.
-- **`interface.py`** — same pipeline wrapped in a Streamlit chat UI for a browser-based experience.
-
----
-
 ## Setup & Running
-
+ 
 **1. Install dependencies**
 ```bash
 pip install -r requirements.txt
 ```
-
+ 
 **2. Download the spaCy language model**
 ```bash
 python -m spacy download en_core_web_sm
 ```
-
-**3. Run the terminal version**
+ 
+**3. Create a `.env` file in the project root with your Groq API key (get one at https://console.groq.com/keys)**
+```
+GROQ_API_KEY="your_groq_api_key_here"
+```
+ 
+**4. Run the terminal version**
 ```bash
 python main.py
 ```
-
+ 
 **Or run the Streamlit interface**
 ```bash
 streamlit run interface.py

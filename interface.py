@@ -2,6 +2,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 from groq import Groq
 from pathlib import Path
+from dotenv import load_dotenv
 import streamlit as st
 import pandas as pd
 import warnings
@@ -10,12 +11,12 @@ import re
 import os
 warnings.filterwarnings("ignore")
 
+load_dotenv()
+
 nlp = spacy.load("en_core_web_sm")
 
 folder_path = Path("corpus")
-
-GROQ_API_KEY = "REMOVED_API_KEY" 
-groq_client = Groq(api_key=GROQ_API_KEY)
+groq_client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
 
 documents = []
 filenames = []
